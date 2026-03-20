@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0e0e0e;
+      --surface: #161616;
+      --border: #2a2a2a;
+      --text: #e8e4dc;
+      --muted: #6b6660;
+      --accent: #c8f060;
+      --accent-dim: #9bbf3a22;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Noise overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      opacity: .035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-size: 256px;
+    }
+
+    /* ── Layout ── */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* ── Header ── */
+    header {
+      padding: 5rem 0 4rem;
+      opacity: 0;
+      animation: fadeUp .7s ease forwards;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: .7rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: .2em .7em;
+      border-radius: 2px;
+      margin-bottom: 1.5rem;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      line-height: 1.05;
+      letter-spacing: -.02em;
+      color: var(--text);
+      margin-bottom: 1.2rem;
+    }
+
+    h1 span { color: var(--accent); }
+
+    .bio {
+      font-size: .88rem;
+      color: var(--muted);
+      max-width: 480px;
+      line-height: 1.8;
+    }
+
+    /* ── Divider ── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 0;
+    }
+
+    /* ── Section label ── */
+    .section-label {
+      font-size: .68rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 2.5rem 0 2rem;
+    }
+
+    /* ── Projects grid ── */
+    .projects {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 1.5rem;
+      padding-bottom: 4rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      transition: border-color .2s, transform .25s;
+      opacity: 0;
+      animation: fadeUp .6s ease forwards;
+    }
+
+    .card:nth-child(1) { animation-delay: .15s; }
+    .card:nth-child(2) { animation-delay: .25s; }
+    .card:nth-child(3) { animation-delay: .35s; }
+    .card:nth-child(4) { animation-delay: .45s; }
+
+    .card:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+    }
+
+    /* ── Thumbnail ── */
+    .thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      position: relative;
+      background: #1c1c1c;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform .4s ease;
+      filter: brightness(.88) saturate(.9);
+    }
+
+    .card:hover .thumb img {
+      transform: scale(1.04);
+      filter: brightness(1) saturate(1);
+    }
+
+    /* Placeholder when no image */
+    .thumb-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: var(--border);
+      background: repeating-linear-gradient(
+        45deg,
+        #1a1a1a,
+        #1a1a1a 6px,
+        #1c1c1c 6px,
+        #1c1c1c 12px
+      );
+    }
+
+    /* ── Card body ── */
+    .card-body {
+      padding: 1.2rem 1.4rem 1.4rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+    }
+
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--text);
+    }
+
+    .card-desc {
+      font-size: .78rem;
+      color: var(--muted);
+      line-height: 1.75;
+      flex: 1;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: .8rem;
+    }
+
+    .tags {
+      display: flex;
+      gap: .4rem;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: .65rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      background: var(--accent-dim);
+      color: var(--accent);
+      padding: .2em .6em;
+      border-radius: 3px;
+    }
+
+    .arrow {
+      font-size: .9rem;
+      color: var(--muted);
+      transition: color .2s, transform .2s;
+    }
+
+    .card:hover .arrow {
+      color: var(--accent);
+      transform: translateX(3px);
+    }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: .72rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .socials { display: flex; gap: 1.5rem; }
+    .socials a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color .2s;
+    }
+    .socials a:hover { color: var(--accent); }
+
+    /* ── Animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 520px) {
+      .projects { grid-template-columns: 1fr; }
+      h1 { font-size: 2.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <header>
+      <div class="tag">Portfolio</div>
+      <h1>Tomasz <span>Wyszomirski</span></h1>
+      <p class="bio">Developer i inżynier danych z zamiłowaniem do czystego kodu i zintegrowanych rozwiązań. Buduję rzeczy na web — od backendu po interfejsy.</p>
+    </header>
+
+    <hr class="divider" />
+
+    <p class="section-label">Wybrane projekty</p>
+
+    <div class="projects">
+
+      <!-- Projekt 1 -->
+      <a class="card" href="https://tajemnafikcjaplejlisty.netlify.app/" target="_blank" rel="noopener">
+        <div class="thumb">
+          <!-- Zamień src na ścieżkę do screenshota projektu -->
+          <img src="tfps.png" alt="Projekt 1" />
+          <!-- Jeśli nie masz screenshota, usuń <img> i odkomentuj poniżej: -->
+          <!-- <div class="thumb-placeholder">◻</div> -->
+        </div>
+        <div class="card-body">
+          <div class="card-title">Tajemna Fikcja</div>
+          <div class="card-desc">Wieloplatformowy odtwarzacz muzyczny pozwalający na tworzenie funkcjonalnych, zintegrowanych playlist (a także omijanie reklam hihi).</div>
+          <div class="card-footer">
+            <div class="tags">
+              <span class="pill">React</span>
+              <span class="pill">Django</span>
+              <span class="pill">REST API</span>
+            </div>
+            <span class="arrow">→</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Projekt 2 -->
+      <a class="card" href="https://prostykalkulatorwalut.netlify.app/" target="_blank" rel="noopener">
+        <div class="thumb">
+          <img src="pkwps.png" alt="Projekt 2" />
+        </div>
+        <div class="card-body">
+          <div class="card-title">Prosty Kalkulator Walut</div>
+          <div class="card-desc">Wygodne narzędzie do przeliczania kwot w walutach wszelakich.</div>
+          <div class="card-footer">
+            <div class="tags">
+              <span class="pill">JavaScript</span>
+              <span class="pill">AJAX</span>
+            </div>
+            <span class="arrow">→</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Projekt 3 -->
+      <a class="card" href="https://laplaceov144.pythonanywhere.com/send" target="_blank" rel="noopener">
+        <div class="thumb">
+          <img src="ssmps.png" alt="Projekt 3" />
+        </div>
+        <div class="card-body">
+          <div class="card-title">Secret Message Service</div>
+          <div class="card-desc">Moja własna wersja privnote.com, gdzie sam mogę zadbać o to, by wiadomości faktycznie były usuwane ;)</div>
+          <div class="card-footer">
+            <div class="tags">
+              <span class="pill">Django</span>
+              <span class="pill">SQL</span>
+            </div>
+            <span class="arrow">→</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Projekt 4 — usuń jeśli potrzebujesz tylko 3 -->
+      <a class="card" href="https://glittering-churros-bf352f.netlify.app/" target="_blank" rel="noopener">
+        <div class="thumb">
+          <img src="zopwstps.png" alt="Projekt 4" />
+        </div>
+        <div class="card-body">
+          <div class="card-title">Žižek or Peterson</div>
+          <div class="card-desc">Dla odprężenia - quiz filozoficzny xD.</div>
+          <div class="card-footer">
+            <div class="tags">
+              <span class="pill">JavaScript</span>
+              <span class="pill">HTML/CSS</span>
+            </div>
+            <span class="arrow">→</span>
+          </div>
+        </div>
+      </a>
+
+    </div>
+
+    <footer>
+      <span>tmj.wyszomirski@gmail.com</span>
+      <div class="socials">
+        <a href="https://github.com/laplaceov144" target="_blank">GitHub</a>
+        <a href="https://linkedin.com/in/tomasz-wyszomirski-9a6455297" target="_blank">LinkedIn</a>
+    </footer>
+
+  </div>
+</body>
+</html>
